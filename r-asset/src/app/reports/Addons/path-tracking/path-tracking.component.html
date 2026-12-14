@@ -1,0 +1,158 @@
+<div *ngIf="!displaytable">
+  <div class="custom_form">
+      <form [formGroup]="form" (ngSubmit)="OnSubmit()" novalidate>
+          <ng-template pTemplate="header">
+
+          </ng-template>
+              <div class="formgroup-inline" >
+                  <div class="field">
+                      <label for="dropdown" class="block mb-2"  style="width:100px;font-size:13px"> Item </label>
+                      <p-dropdown (onChange)="OnSelectedChange($event)"  class="icon" id="dropdown" [options]="itemsname" optionValue="im_id" optionLabel="im_name" placeholder="Select Item"  [required]="true"   > </p-dropdown>
+
+                  </div>
+                  <div class="field">
+                      <label for="number" class="block mb-2"  style="width:100px;font-size:13px"> Filter</label>
+                      <p-dropdown  id="dropdown" optionLabel="name"  [options]="filterdays"
+                       optionValue="code" placeholder="Days filter"  [(ngModel)] ="selectedFilter" [ngModelOptions]="{standalone: true}" (onChange)="dropdownChange()" ></p-dropdown>
+                  </div>
+
+
+                      <div class="field" *ngIf="selectedFilter == 'Custom',">
+                          <label for="number" class="block mb-2"  style="font-size:13px" > From Date </label>
+                          <p-calendar  dateFormat="yy.mm.dd" [maxDate]="maxDate" [showIcon]="true"  formControlName="date1" ></p-calendar>
+                      </div>
+                      <div class="field" *ngIf="selectedFilter == 'Custom'">
+                          <label for="dropdown" class="block mb-2" style="font-size:13px" > To Date </label>
+                          <p-calendar dateFormat="yy.mm.dd" [maxDate]="maxDate" [showIcon]="true"  formControlName="date2"></p-calendar>
+                      </div>
+
+              <div class="field mt-1">
+                  <p-button label="Apply Filter" type="submit" class="block mt-3 pt-2"  icon="pi pi-search" styleClass="p-button-danger" [disabled]="!selectedFilter"></p-button>
+              </div>
+
+          </div>
+      </form>
+  </div>
+</div>
+
+<div *ngIf="showloader"><img src="assets\loader1.gif" alt="" class="loader1"></div>
+<div *ngIf="displaytable">
+      <img src="../../../../assets/filter.png" alt="filter" class="img" (click)="openfilter()">
+
+
+  <div class="mt-2">
+      <div class="searchtab ml-2" >
+              <span class="p-input-icon-left">
+              <i class="pi pi-search" style="font-size: 1rem"></i>
+              <input pInputText  type="text" (input)="applyFilterGlobal($event, 'contains')" placeholder="Global Search" [style]="{'width':'180px','height':'30px','font-size':'small'}"/>
+          </span>
+
+          <div class="heading">
+              <h6 class="pt-2" style="text-align: center;font-size: 1rem; font-weight: bold;" >Path Tracking</h6>
+          </div>
+
+          <div class="tablehead pb-2 pt-2 mr-2">
+          <p-button icon="pi pi-file-excel" label="Export" styleClass="p-button-raised p-button-success p-button-text"  pTooltip="XLS" tooltipPosition="bottom" [style]="{'width':'120px','height':'37px'}" (click)="exportExcel()"></p-button>
+          </div>
+
+      </div>
+       <div class="pathtable">
+          <p-table #dt
+              id = "dom"
+              [value]="pathTrackingTable.table_data"
+              [scrollable]="true"
+              scrollHeight="730px"
+          >
+              <ng-template pTemplate="header">
+                  <tr>
+                      <th pSortableColumn="rowIndex">S.No           <p-sortIcon field="rowIndex" ></p-sortIcon></th>
+                      <th pSortableColumn="from">Entry location      <p-sortIcon field="from" ></p-sortIcon></th>
+                      <th pSortableColumn="entrytime">Entry time    <p-sortIcon field="entrytime" ></p-sortIcon></th>
+                      <th pSortableColumn="to">Exit location          <p-sortIcon field="to" ></p-sortIcon></th>
+                      <th pSortableColumn="exittime">Exit time      <p-sortIcon field="exittime" ></p-sortIcon></th>
+
+                  </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-i let-rowIndex="rowIndex +1">
+                  <tr>
+                      <td>{{ rowIndex }}</td>
+                      <td>{{ i.from }}</td>
+                      <td>{{ i.entrytime }}</td>
+                      <td>{{ i.to }}</td>
+                      <td>{{ i.exittime }}</td>
+
+                  </tr>
+              </ng-template>
+          </p-table>
+      </div>
+
+      <div class="draggable" (mousedown)="onDragStart($event)" (touchstart)="onDragStart($event)">
+          <img src="../../assets/icons/bot.jpg" alt="bot" class="bot"  (click)="op.toggle($event)" >
+          <p-overlayPanel #op>
+            <div class="flex flex-column gap-3 w-20rem">
+              <u><b><label style="text-align :center">Asset details</label></b></u>
+
+              <table>
+                  <tr>
+                      <td><label><span class="form-style">Asset Name </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp;  {{AssetDetails.item_name }} </span>
+                       </td>
+                  </tr>
+                  <tr>
+                      <td><label><span class="form-style" class="form-style">MAC Address </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.mac_address}} </span></td>
+                  </tr>
+                  <tr>
+                      <td><label><span class="form-style">Category </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.category_name}} </span></td>
+                  </tr>
+                  <tr>
+                      <td><label><span class="form-style">Configured Date</span> </label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.first_update}} </span></td>
+                  </tr>
+                  <tr>
+                      <td><label><span class="form-style">Site </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.site_name}} </span></td>
+                  </tr>
+                  <tr>
+                      <td><label><span class="form-style">Area </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.area_name}} </span></td>
+                  </tr>
+
+                  <tr>
+                      <td><label><span class="form-style">Current Zone </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.zone_name}} </span> </td>
+                  </tr>
+                  <tr>
+                      <td><label><span class="form-style">Last Captured </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.last_update | date: 'medium' }} </span></td>
+                  </tr>
+
+
+                  <tr>
+                      <td><label><span class="form-style">Condition </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.condition_status}} </span></td>
+                  </tr>
+
+                  <tr>
+                      <td><label><span class="form-style">Next Maintenance </span></label></td>&nbsp;
+                      <td>
+                          <span class="semi"> &nbsp; {{AssetDetails.expireson_date}} </span></td>
+                  </tr>
+
+
+              </table>
+            </div>
+          </p-overlayPanel>
+        </div>
+
+</div>
